@@ -12,6 +12,9 @@ Website demo cho tiệm nail **Just.hi nail**, theo brief `Nội dung_ Brief Web
 **Website demo v1 đã hoàn thành**: 18 trang tĩnh (HTML/CSS/JS thuần), chạy được ngay, không cần build.
 Xem `README.md` để biết cấu trúc và cách chạy.
 
+**Bản xem trước online (riêng tư, chỉ chủ tài khoản thấy):** https://claude.ai/artifact/3FLxWw2g1RbQ8Hh94f49iU
+(Artifact slug `1232fd38-9d44-45fe-a23b-80bb8284ba3d`. Khi sửa code, đăng lại bằng cùng slug để cập nhật link này.)
+
 ### Đã làm
 - [x] Đọc brief, sitemap và ảnh tham khảo trong brief.
 - [x] Lấy **logo thật** (Drive: "Logo tách nền") → `assets/img/brand/` (đã tách nền, đổi sang tông xám ấm).
@@ -55,3 +58,4 @@ Dữ liệu demo nằm trong localStorage. Mã giảm giá: `JUSTHI10`, `HELLO50
 ## Nhật ký
 - 2026-12-16: Tạo HANDOFF.md. Mở mạng cho Unsplash/Pexels.
 - 2026-12-16: Đọc brief, lấy logo và 30 ảnh thật từ Google Drive, dựng website demo v1 (18 trang), test desktop và mobile.
+- 2026-12-16: Thêm bộ nhớ an toàn và xác nhận bằng 2 lần bấm; tạo bản xem trước online (link ở trên).
