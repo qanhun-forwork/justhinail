@@ -12,6 +12,9 @@ Website demo cho tiệm nail **Just.hi nail**, theo brief `Nội dung_ Brief Web
 **Website demo v1 đã hoàn thành**: 18 trang tĩnh (HTML/CSS/JS thuần), chạy được ngay, không cần build.
 Xem `README.md` để biết cấu trúc và cách chạy.
 
+**Link demo công khai:** https://loccoc.com.vn/demo/ (thư mục `demo/` trong repo `qanhun-forwork/loccoc`, Vercel tự deploy khi push `master`; có noindex).
+Cập nhật demo: sửa ở repo này, rồi chép `*.html` + `assets/` sang `loccoc/demo/`, giữ dòng meta robots ở mọi trang và đoạn script thêm dấu `/` đầu `demo/index.html`, rồi push `master` của loccoc.
+
 **Bản xem trước online (riêng tư, chỉ chủ tài khoản thấy):** https://claude.ai/artifact/3FLxWw2g1RbQ8Hh94f49iU
 (Artifact slug `1232fd38-9d44-45fe-a23b-80bb8284ba3d`. Khi sửa code, đăng lại bằng cùng slug để cập nhật link này.)
 
@@ -44,7 +47,7 @@ Xem `README.md` để biết cấu trúc và cách chạy.
 ### Bước tiếp theo đề xuất
 1. Khách xem demo và góp ý → chỉnh giao diện và nội dung.
 2. Chọn nền tảng thật: Shopify / WooCommerce / Haravan, hoặc code riêng + backend (đặt lịch, quản trị, email xác nhận).
-3. Bật GitHub Pages hoặc Netlify để có link xem online.
+3. (Đã có link demo tại loccoc.com.vn/demo/; khi có tên miền riêng thì deploy repo này lên Vercel/Netlify.)
 
 ## Chạy thử
 ```bash
@@ -59,3 +62,4 @@ Dữ liệu demo nằm trong localStorage. Mã giảm giá: `JUSTHI10`, `HELLO50
 - 2026-12-16: Tạo HANDOFF.md. Mở mạng cho Unsplash/Pexels.
 - 2026-12-16: Đọc brief, lấy logo và 30 ảnh thật từ Google Drive, dựng website demo v1 (18 trang), test desktop và mobile.
 - 2026-12-16: Thêm bộ nhớ an toàn và xác nhận bằng 2 lần bấm; tạo bản xem trước online (link ở trên).
+- 2026-12-16: Đưa bản demo lên https://loccoc.com.vn/demo/ (commit 0593870 trên master của loccoc).
