@@ -1,3 +1,10 @@
+/* Bộ nhớ an toàn: dùng localStorage nếu được, nếu bị chặn thì lưu tạm trong bộ nhớ */
+const STORE_LS = (() => {
+  try { const k = "__jh"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; }
+  catch { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), keys: () => [...m.keys()] }; }
+})();
+const lsKeys = () => (STORE_LS.keys ? STORE_LS.keys() : Object.keys(STORE_LS));
+
 /* ==========================================================
    i18n — Tiếng Việt (mặc định) / English / 日本語
    Phần tử có data-i18n="key" sẽ được dịch. Tiếng Việt lấy từ HTML gốc.
@@ -69,7 +76,7 @@ const I18N = {
 
 const LANGS = [["vi", "VI"], ["en", "EN"], ["ja", "JP"]];
 
-function getLang() { return localStorage.getItem("jh_lang") || "vi"; }
+function getLang() { return STORE_LS.getItem("jh_lang") || "vi"; }
 
 function applyLang(lang) {
   document.documentElement.lang = lang === "ja" ? "ja" : lang;
@@ -82,4 +89,4 @@ function applyLang(lang) {
   document.querySelectorAll(".lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
 }
 
-function setLang(lang) { localStorage.setItem("jh_lang", lang); applyLang(lang); }
+function setLang(lang) { STORE_LS.setItem("jh_lang", lang); applyLang(lang); }

@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   $$("#tabs button").forEach((b) => (b.onclick = () => { tab = b.dataset.t; render(); }));
   $("#imgModal").onclick = () => $("#imgModal").classList.remove("open");
-  $("#reset").onclick = () => { if (!confirm("Xoá toàn bộ dữ liệu demo trên trình duyệt này?")) return; Object.keys(localStorage).filter((k) => k.startsWith("jh_")).forEach((k) => localStorage.removeItem(k)); location.reload(); };
+  $("#reset").onclick = (e) => confirmClick(e.target, "Bấm lần nữa để xoá toàn bộ dữ liệu demo", () => { lsKeys().filter((k) => k.startsWith("jh_")).forEach((k) => STORE_LS.removeItem(k)); location.reload(); });
   render();
 });
 </script>

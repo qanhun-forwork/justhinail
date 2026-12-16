@@ -16,8 +16,9 @@ const fmtDate = (iso) => new Date(iso).toLocaleDateString("vi-VN", { day: "2-dig
 const priceLabel = (s) => (s.label ? s.label : s.priceMax ? `${fmt(s.price)} – ${fmt(s.priceMax)}` : fmt(s.price));
 
 const DB = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem("jh_" + k)) ?? d; } catch { return d; } },
-  set(k, v) { localStorage.setItem("jh_" + k, JSON.stringify(v)); },
+  get(k, d) { try { return JSON.parse(STORE_LS.getItem("jh_" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { STORE_LS.setItem("jh_" + k, JSON.stringify(v)); } catch { toast("Bộ nhớ trình duyệt đã đầy — hãy bớt ảnh tải lên"); } },
+  del(k) { STORE_LS.removeItem("jh_" + k); },
 };
 
 const STATUS_LABEL = { new: "Mới", best: "Bán chạy", instock: "Còn hàng", soldout: "Hết hàng" };
@@ -341,6 +342,13 @@ function sizeGuideHTML() {
   </div>
   <p class="muted small" style="margin-top:12px">Số đo là chiều ngang móng (mm). Bạn cũng có thể chọn <b>Custom Size</b> và nhập số đo riêng cho từng ngón khi đặt hàng.</p>
   <div class="shape-cards" style="margin-top:28px">${SHAPES_INFO.map((s) => `<div class="shape-card">${shapeSVG(s.id, "")}<h4>${s.name}</h4><p>${s.desc}</p></div>`).join("")}</div>`;
+}
+
+/* ---------- Xác nhận bằng 2 lần bấm (thay cho confirm()) ---------- */
+function confirmClick(btn, label, action) {
+  if (btn.dataset.armed) { action(); return; }
+  const old = btn.textContent; btn.dataset.armed = "1"; btn.textContent = label;
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = old; } }, 3500);
 }
 
 /* ---------- Toast ---------- */
