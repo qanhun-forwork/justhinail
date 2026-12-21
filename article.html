@@ -7,7 +7,9 @@
   <meta name="description" content="">
   <link rel="canonical" href="">
   <meta property="og:title" content=""><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:type" content="article">
-  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/img/brand/favicon-64.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -45,11 +47,12 @@
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/i18n.js"></script>
+<script src="assets/js/cms.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const a = ARTICLES.find((x) => x.id === qp("id")) || ARTICLES[0];
-  const cat = BLOG_CATEGORIES.find((c) => c.id === a.cat);
+  const cat = BLOG_CATEGORIES.find((c) => c.id === a.cat) || BLOG_CATEGORIES[0];
   // SEO fields (demo): title, meta description, canonical, Open Graph
   document.title = `${a.title} | Just.hi nail`;
   $('meta[name="description"]').content = a.excerpt;
@@ -60,17 +63,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("#head").innerHTML = `<div class="crumbs"><a href="index.html">Trang chủ</a><span>/</span><a href="journal.html">Journal</a><span>/</span><a href="journal.html?cat=${cat.id}">${cat.name}</a></div>
     <span class="eyebrow">${cat.name}</span><h1>${a.title}</h1>
-    <div class="article-meta"><span>${fmtDate(a.date)}</span><span>·</span><span>${a.author}</span><span>·</span><span>${Math.max(3, Math.round(a.body.length / 2))} phút đọc</span></div>`;
+    <div class="article-meta"><span>${fmtDate(a.date)}</span><span>·</span><span>${esc(a.author || "Just.hi Team")}</span><span>·</span><span>${a.html ? Math.max(2, Math.round(a.html.replace(/<[^>]+>/g, " ").split(/\s+/).length / 220)) : Math.max(3, Math.round(a.body.length / 2))} phút đọc</span></div>`;
   $("#cover").innerHTML = `<img src="${a.img}" alt="${esc(a.title)}">`;
 
   let hi = 0;
   const toc = [];
-  $("#body").innerHTML = a.body.map(([t, txt], i) => {
-    if (t === "h2" || t === "h3") { const id = "s" + ++hi; toc.push([t, id, txt]); return `<${t} id="${id}">${txt}</${t}>`; }
-    // chèn ảnh minh hoạ giữa bài
-    const fig = i === 4 && a.related[0] ? `<figure><img src="${findProduct(a.related[0]).images[0]}" alt="${findProduct(a.related[0]).name}"><figcaption>${findProduct(a.related[0]).name} — Just.hi nail</figcaption></figure>` : "";
-    return `<p>${txt}</p>${fig}`;
-  }).join("");
+  if (a.html) {
+    // Bài soạn trong /admin: nội dung HTML (đã làm sạch), có thể chứa ảnh, video, khối nhúng
+    $("#body").innerHTML = CMS.sanitize(a.html);
+    $$("#body h2, #body h3").forEach((h) => { h.id = "s" + ++hi; toc.push([h.tagName.toLowerCase(), h.id, h.textContent]); });
+    CMS.resolveMedia($("#body"));
+  } else {
+    $("#body").innerHTML = a.body.map(([t, txt], i) => {
+      if (t === "h2" || t === "h3") { const id = "s" + ++hi; toc.push([t, id, txt]); return `<${t} id="${id}">${txt}</${t}>`; }
+      // chèn ảnh minh hoạ giữa bài
+      const rp = findProduct((a.related || [])[0]);
+      const fig = i === 4 && rp ? `<figure><img src="${rp.images[0]}" alt="${rp.name}"><figcaption>${rp.name} — Just.hi nail</figcaption></figure>` : "";
+      return `<p>${txt}</p>${fig}`;
+    }).join("");
+  }
   $("#toc").innerHTML = `<h5>Mục lục</h5>` + toc.map(([t, id, txt]) => `<a href="#${id}" class="${t}">${txt}</a>`).join("");
   const links = $$("#toc a");
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-20% 0px -70% 0px" });
@@ -81,13 +92,13 @@ document.addEventListener("DOMContentLoaded", () => {
     <a href="https://www.threads.net/intent/post?text=${url}" target="_blank" rel="noopener" aria-label="Threads">${IC.th}</a>
     <a href="https://www.pinterest.com/pin/create/button/?url=${url}" target="_blank" rel="noopener" aria-label="Pinterest">${IC.pin}</a>`;
 
-  const rel = a.related.map(findProduct).filter(Boolean);
+  const rel = (a.related || []).map(findProduct).filter(Boolean);
   $("#sideProducts").innerHTML = `<h5 class="eyebrow">Trong bài viết</h5>` + rel.slice(0, 2).map(productCard).join("");
-  const more = PRODUCTS.filter((p) => !p.accessory && !a.related.includes(p.id));
+  const more = PRODUCTS.filter((p) => !p.accessory && !(a.related || []).includes(p.id));
   $("#relProducts").innerHTML = [...rel, ...more].filter((p) => !p.accessory).slice(0, 4).map(productCard).join("");
   $("#relArticles").innerHTML = ARTICLES.filter((x) => x.id !== a.id).sort((x, y) => (y.cat === a.cat) - (x.cat === a.cat)).slice(0, 3).map((x) => `
     <a class="j-card" href="article.html?id=${x.id}"><div class="j-img"><img src="${x.img}" alt="" loading="lazy"></div>
-    <span class="j-cat">${BLOG_CATEGORIES.find((c) => c.id === x.cat).name}</span><h3>${x.title}</h3><p>${x.excerpt}</p></a>`).join("");
+    <span class="j-cat">${(BLOG_CATEGORIES.find((c) => c.id === x.cat) || BLOG_CATEGORIES[0]).name}</span><h3>${x.title}</h3><p>${x.excerpt}</p></a>`).join("");
   bindWishButtons(); refreshReveal();
 });
 </script>

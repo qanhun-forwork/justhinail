@@ -90,7 +90,7 @@ function renderHeader() {
   const langs = LANGS.map(([c, l]) => `<button data-lang="${c}">${l}</button>`).join("");
   const header = document.createElement("div");
   header.innerHTML = `
-  <div class="announce"><span data-i18n="announce">Thanh toán trước 100% · Đặt hàng qua Instagram · Giao hàng toàn quốc & quốc tế</span></div>
+  <div class="announce">${STORE.announce ? `<span>${esc(STORE.announce)}</span>` : `<span data-i18n="announce">Thanh toán trước 100% · Đặt hàng qua Instagram · Giao hàng toàn quốc & quốc tế</span>`}</div>
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <button class="icon-btn only-mobile" id="menuBtn" aria-label="Menu">${IC.menu}</button>

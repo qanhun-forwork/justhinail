@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tài khoản | Just.hi nail</title>
-  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/img/brand/favicon-64.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -13,24 +15,83 @@
 <main>
   <section class="page-hero" style="padding-bottom:28px"><div class="container"><span class="eyebrow">Account</span><h1 id="hello">Tài khoản</h1></div></section>
   <section class="section-sm" style="padding-top:0"><div class="container" id="root"></div></section>
+  <div class="modal" id="gModal" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <form class="modal-box" id="gForm" style="width:min(440px,100%)">
+      <button type="button" class="icon-btn modal-close" data-gclose aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <span class="eyebrow">Chế độ demo</span>
+      <h3 id="gTitle">Đăng nhập bằng Google</h3>
+      <p class="muted small">Website chưa được gắn Google Client ID nên đây là bước mô phỏng: nhập tên và Gmail để thử luồng đăng nhập. Không cần và không nhập mật khẩu. Khi chủ tiệm điền Client ID trong <b>Admin → Cài đặt</b>, nút này sẽ mở cửa sổ đăng nhập thật của Google.</p>
+      <div class="field"><label>Họ và tên</label><input id="gName" required autocomplete="name"></div>
+      <div class="field"><label>Gmail</label><input id="gEmail" type="email" required placeholder="ten@gmail.com" autocomplete="email"></div>
+      <button class="btn btn-dark btn-block">Tiếp tục</button>
+    </form>
+  </div>
 </main>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/i18n.js"></script>
+<script src="assets/js/cms.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
 const BK_LABEL = { pending: "Chờ xác nhận", confirmed: "Đã xác nhận", completed: "Hoàn thành", cancelled: "Đã huỷ" };
 const OD_LABEL = { pending: "Chờ thanh toán", paid: "Đã thanh toán", making: "Đang thực hiện", shipping: "Đang giao", completed: "Hoàn thành", cancelled: "Đã huỷ" };
+const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+/* Danh sách khách hàng (Admin → Khách hàng đọc từ đây) */
+function upsertCustomer(u, provider) {
+  const list = DB.get("customers", []);
+  const key = (u.email || u.phone || "").toLowerCase();
+  let c = list.find((x) => (x.email || x.phone || "").toLowerCase() === key);
+  const now = new Date().toISOString();
+  if (!c) { c = { id: "KH" + Date.now().toString(36).toUpperCase(), createdAt: now, logins: 0, providers: [] }; list.push(c); }
+  Object.assign(c, { name: u.name || c.name, email: u.email || c.email || "", phone: u.phone || c.phone || "", picture: u.picture || c.picture || "", lastLogin: now });
+  c.logins = (c.logins || 0) + 1;
+  if (!c.providers.includes(provider)) c.providers.push(provider);
+  DB.set("customers", list);
+}
+function decodeJwt(t) {
+  const b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(decodeURIComponent(atob(b).split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+}
 document.addEventListener("DOMContentLoaded", () => {
   const norm = (p) => (p || "").replace(/\s/g, "");
+  function googleSignedIn(profile) {
+    const saved = DB.get("account", null);
+    const u = saved && saved.email && saved.email.toLowerCase() === profile.email.toLowerCase() ? { ...saved, picture: profile.picture || saved.picture, provider: "google" } : { name: profile.name, email: profile.email, phone: "", picture: profile.picture || "", provider: "google" };
+    DB.set("user", u); DB.set("account", u); upsertCustomer(u, "google");
+    toast("Đã đăng nhập bằng Google"); view();
+  }
+  function mountGoogle() {
+    const area = $("#googleArea"); if (!area) return;
+    const cid = (STORE.googleClientId || "").trim();
+    if (cid) {
+      area.innerHTML = '<div class="gsi-slot" id="gsiSlot"></div>';
+      const init = () => {
+        google.accounts.id.initialize({ client_id: cid, callback: (r) => { try { const p = decodeJwt(r.credential); googleSignedIn({ name: p.name, email: p.email, picture: p.picture }); } catch { toast("Không đọc được thông tin Google"); } } });
+        google.accounts.id.renderButton($("#gsiSlot"), { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: Math.min(380, area.clientWidth || 320), locale: "vi" });
+      };
+      if (window.google && google.accounts) return init();
+      const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = init;
+      sc.onerror = () => { area.innerHTML = '<p class="muted small">Không tải được Google Sign-In. Vui lòng thử lại sau.</p>'; };
+      document.head.appendChild(sc);
+    } else {
+      area.innerHTML = `<button type="button" class="btn-google" id="gBtn">${G_LOGO}<span>Tiếp tục với Google</span></button>`;
+      $("#gBtn").onclick = () => { $("#gModal").classList.add("open"); setTimeout(() => $("#gName").focus(), 50); };
+    }
+  }
+  $$("[data-gclose]").forEach((b) => (b.onclick = () => $("#gModal").classList.remove("open")));
+  $("#gModal").addEventListener("click", (e) => { if (e.target.id === "gModal") $("#gModal").classList.remove("open"); });
+  $("#gForm").onsubmit = (e) => { e.preventDefault(); $("#gModal").classList.remove("open"); googleSignedIn({ name: $("#gName").value.trim(), email: $("#gEmail").value.trim() }); };
   function authView() {
     $("#hello").textContent = "Đăng nhập / Đăng ký";
     $("#root").innerHTML = `<div class="auth-grid">
       <form class="card" id="login"><h3>Đăng nhập</h3>
+        <div id="googleArea"></div>
+        <div class="or-sep">hoặc</div>
         <div class="field"><label>Email hoặc số điện thoại</label><input id="lId" required></div>
         <div class="field"><label>Mật khẩu</label><input id="lPw" type="password" required></div>
         <button class="btn btn-dark btn-block">Đăng nhập</button>
         <p class="muted small" style="margin-top:12px">Demo: nhập bất kỳ — tài khoản lưu trên trình duyệt của bạn.</p></form>
       <form class="card" id="register"><h3>Tạo tài khoản</h3>
+        <p class="muted small" style="margin-top:-6px">Đăng ký nhanh bằng Google ở khung bên cạnh, hoặc điền thông tin dưới đây.</p>
         <div class="field"><label>Họ và tên</label><input id="rName" required></div>
         <div class="field"><label>Số điện thoại</label><input id="rPhone" type="tel" required></div>
         <div class="field"><label>Email</label><input id="rEmail" type="email" required></div>
@@ -39,13 +100,15 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#login").onsubmit = (e) => { e.preventDefault(); const id = $("#lId").value.trim();
       const saved = DB.get("account", null);
       DB.set("user", saved && (saved.email === id || norm(saved.phone) === norm(id)) ? saved : { name: id.split("@")[0], email: id.includes("@") ? id : "", phone: id.includes("@") ? "" : id });
-      toast("Đăng nhập thành công"); view(); };
+      upsertCustomer(DB.get("user", {}), "email"); toast("Đăng nhập thành công"); view(); };
     $("#register").onsubmit = (e) => { e.preventDefault(); const u = { name: $("#rName").value.trim(), phone: $("#rPhone").value.trim(), email: $("#rEmail").value.trim() };
-      DB.set("account", u); DB.set("user", u); toast("Chào mừng bạn đến với Just.hi ♡"); view(); };
+      DB.set("account", u); DB.set("user", u); upsertCustomer(u, "email"); toast("Chào mừng bạn đến với Just.hi ♡"); view(); };
+    mountGoogle();
   }
 
   function dashView(u) {
-    $("#hello").innerHTML = `Xin chào, <em>${esc(u.name || "bạn")}</em>`;
+    $("#hello").innerHTML = `${u.picture ? `<img class="avatar" src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : ""}Xin chào, <em>${esc(u.name || "bạn")}</em>`
+      + (u.provider === "google" ? `<br><span class="acct-provider">${G_LOGO} Đăng nhập bằng Google · ${esc(u.email)}</span>` : "");
     const mine = (x) => (u.phone && norm(x.phone) === norm(u.phone)) || (u.email && x.email === u.email);
     const orders = DB.get("orders", []).filter(mine);
     const bookings = Booking_all().filter(mine);
@@ -75,9 +138,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $$("#tabs button").forEach((b) => (b.onclick = () => tab(b.dataset.t)));
     tab(location.hash === "#bookings" ? "bookings" : location.hash === "#wish" ? "wish" : "orders");
     $$("[data-cancel]").forEach((b) => (b.onclick = () => confirmClick(b, "Bấm lần nữa để huỷ", () => { const list = Booking_all(); list.find((x) => x.id === b.dataset.cancel).status = "cancelled"; DB.set("bookings", list); toast("Đã huỷ lịch hẹn"); dashView(u); tab("bookings"); })));
-    $("#profile").onsubmit = (e) => { e.preventDefault(); const nu = { name: $("#pName").value.trim(), phone: $("#pPhone").value.trim(), email: $("#pEmail").value.trim(), address: $("#pAddr").value.trim() };
-      DB.set("user", nu); DB.set("account", nu); toast("Đã lưu thông tin"); dashView(nu); tab("profile"); };
-    $("#logout").onclick = () => { DB.del("user"); toast("Đã đăng xuất"); view(); };
+    $("#profile").onsubmit = (e) => { e.preventDefault(); const nu = { ...u, name: $("#pName").value.trim(), phone: $("#pPhone").value.trim(), email: $("#pEmail").value.trim(), address: $("#pAddr").value.trim() };
+      DB.set("user", nu); DB.set("account", nu); upsertCustomer(nu, nu.provider || "email"); toast("Đã lưu thông tin"); dashView(nu); tab("profile"); };
+    $("#logout").onclick = () => { DB.del("user"); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); toast("Đã đăng xuất"); view(); };
     bindWishButtons(); refreshReveal();
   }
   const Booking_all = () => DB.get("bookings", []);
