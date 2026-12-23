@@ -10,8 +10,8 @@ Website demo cho tiệm nail **Just.hi nail**, theo brief `Nội dung_ Brief Web
 
 ## Trạng thái hiện tại (cập nhật 2026-12-23)
 **Website (18 trang + trang quản trị `/admin`) đang chạy trên Vercel**, deploy thẳng từ thư mục trên máy bằng Vercel CLI, không qua GitHub.
-- Project Vercel: `justhinail`. Link: **https://justhinail.vercel.app** (Vercel có thể thêm hậu tố; mở Vercel → project justhinail → Domains để xem link chính xác rồi sửa dòng này).
-- Trang quản trị: `<link Vercel>/admin` (tài khoản demo ở mục "Đã làm").
+- Project Vercel: `justhinail-web`. Link: **https://justhinail-web.vercel.app/**
+- Trang quản trị: **https://justhinail-web.vercel.app/admin** (tài khoản demo ở mục "Đã làm").
 - Website HTML/CSS/JS thuần, không cần build. Xem `README.md` để biết cấu trúc.
 
 **Bản demo cũ ở loccoc.com.vn/demo đã gỡ** (commit 58957eb trên master của `qanhun-forwork/loccoc`). Không còn đồng bộ sang loccoc.
@@ -22,7 +22,7 @@ Website demo cho tiệm nail **Just.hi nail**, theo brief `Nội dung_ Brief Web
 3. Mở cửa sổ lệnh trong thư mục đó, chạy `vercel --prod`.
 
 Lần đầu trên máy mới: cài Node.js LTS, chạy `npm i -g vercel`, `vercel login`, rồi `vercel --prod`.
-Khi CLI hỏi: Link to existing project → **Y**, chọn `justhinail`.
+Khi CLI hỏi: Link to existing project → **Y**, chọn `justhinail-web`.
 
 **Không đưa lên web:** brief, `HANDOFF.md`, `README.md`, `scripts/`. ZIP chỉ chứa `*.html`, `admin/`, `assets/`, `vercel.json`.
 Nếu deploy từ thư mục repo đầy đủ thì `.vercelignore` đã chặn các file này. `vercel.json` thêm noindex cho `/admin`.
@@ -80,7 +80,7 @@ Nếu xoá, giữ lại bản ZIP mới nhất và file này trong `C:\Users\qan
 ### Bước tiếp theo đề xuất
 1. Khách xem demo và góp ý → chỉnh giao diện và nội dung.
 2. Chọn backend cho admin (xem mục giới hạn ở trên) để nội dung sửa trong admin hiện cho mọi khách và nhiều admin dùng chung; hoặc chọn nền tảng có sẵn (Shopify / WooCommerce / Haravan).
-3. Khi có tên miền riêng: Vercel → project justhinail → Settings → Domains → thêm tên miền, rồi trỏ DNS theo hướng dẫn của Vercel.
+3. Khi có tên miền riêng: Vercel → project justhinail-web → Settings → Domains → thêm tên miền, rồi trỏ DNS theo hướng dẫn của Vercel.
 
 ## Chạy thử
 ```bash
@@ -100,3 +100,4 @@ Trang quản trị: http://localhost:8000/admin (tài khoản demo ở trên). A
 - 2026-12-21: Làm trang quản trị `/admin` (phân quyền, phiên, nhật ký, biên tập trang trực quan, bài viết có nhúng YouTube, sản phẩm, media, vận hành, thống kê), thêm đăng nhập Google cho khách, đổi favicon sang màu trắng. Thêm `scripts/sync-to-loccoc.py`, đã đồng bộ lên loccoc.com.vn/demo.
 - 2026-12-23: Thêm `.vercelignore` + `vercel.json` để deploy repo này thành một project Vercel riêng.
 - 2026-12-23: Chuyển website sang host trực tiếp trên Vercel (deploy bằng Vercel CLI từ file ZIP, không qua GitHub). Gỡ bản demo khỏi loccoc.com.vn/demo. Bỏ `scripts/sync-to-loccoc.py`.
+- 2026-12-23: Website đã lên Vercel tại https://justhinail-web.vercel.app/ (project `justhinail-web`).
