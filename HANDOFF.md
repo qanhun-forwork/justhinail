@@ -16,6 +16,9 @@ Xem `README.md` để biết cấu trúc và cách chạy.
 Trang quản trị: https://loccoc.com.vn/demo/admin
 Cập nhật demo: sửa ở repo này, chạy `python3 scripts/sync-to-loccoc.py <đường dẫn repo loccoc>` (tự chép + thêm noindex + script thêm dấu `/`), rồi commit và push `master` của loccoc.
 
+**Triển khai Vercel riêng (repo này):** Vercel → Add New → Project → Import `qanhun-forwork/justhinail` → Framework Preset "Other", không cần Build Command / Output Directory → Deploy. Nhánh production: `claude/exciting-lovelace-3mbyil` (nhánh duy nhất của repo). `.vercelignore` chặn các file `.md` và `scripts/` (brief, handoff không bị công khai); `vercel.json` thêm noindex cho `/admin`.
+Nội dung đã sửa trong admin nằm ở trình duyệt theo từng tên miền: muốn mang sang tên miền mới thì vào admin cũ → Cài đặt → "Xuất file sao lưu", rồi vào admin mới → "Nhập từ file".
+
 **Bản xem trước online (riêng tư, chỉ chủ tài khoản thấy):** https://claude.ai/artifact/3FLxWw2g1RbQ8Hh94f49iU
 (Artifact slug `1232fd38-9d44-45fe-a23b-80bb8284ba3d`. Khi sửa code, đăng lại bằng cùng slug để cập nhật link này.)
 
@@ -82,3 +85,4 @@ Trang quản trị: http://localhost:8000/admin (tài khoản demo ở trên). A
 - 2026-12-16: Thêm bộ nhớ an toàn và xác nhận bằng 2 lần bấm; tạo bản xem trước online (link ở trên).
 - 2026-12-16: Đưa bản demo lên https://loccoc.com.vn/demo/ (commit 0593870 trên master của loccoc).
 - 2026-12-21: Làm trang quản trị `/admin` (phân quyền, phiên, nhật ký, biên tập trang trực quan, bài viết có nhúng YouTube, sản phẩm, media, vận hành, thống kê), thêm đăng nhập Google cho khách, đổi favicon sang màu trắng. Thêm `scripts/sync-to-loccoc.py`, đã đồng bộ lên loccoc.com.vn/demo.
+- 2026-12-23: Thêm `.vercelignore` + `vercel.json` để deploy repo này thành một project Vercel riêng.

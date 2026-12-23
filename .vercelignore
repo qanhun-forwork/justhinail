@@ -1,0 +1,4 @@
+# Tài liệu nội bộ & công cụ: không đưa lên website
+*.md
+scripts/
+.claude/
