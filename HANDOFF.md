@@ -8,19 +8,32 @@
 ## Mục tiêu
 Website demo cho tiệm nail **Just.hi nail**, theo brief `Nội dung_ Brief Website Just.hi nail.md` (ở gốc repo).
 
-## Trạng thái hiện tại (cập nhật 2026-12-21)
-**Website demo v1 đã hoàn thành**: 18 trang tĩnh (HTML/CSS/JS thuần), chạy được ngay, không cần build.
-Xem `README.md` để biết cấu trúc và cách chạy.
+## Trạng thái hiện tại (cập nhật 2026-12-23)
+**Website (18 trang + trang quản trị `/admin`) đang chạy trên Vercel**, deploy thẳng từ thư mục trên máy bằng Vercel CLI, không qua GitHub.
+- Project Vercel: `justhinail`. Link: **https://justhinail.vercel.app** (Vercel có thể thêm hậu tố; mở Vercel → project justhinail → Domains để xem link chính xác rồi sửa dòng này).
+- Trang quản trị: `<link Vercel>/admin` (tài khoản demo ở mục "Đã làm").
+- Website HTML/CSS/JS thuần, không cần build. Xem `README.md` để biết cấu trúc.
 
-**Link demo công khai:** https://loccoc.com.vn/demo/ (thư mục `demo/` trong repo `qanhun-forwork/loccoc`, Vercel tự deploy khi push `master`; có noindex).
-Trang quản trị: https://loccoc.com.vn/demo/admin
-Cập nhật demo: sửa ở repo này, chạy `python3 scripts/sync-to-loccoc.py <đường dẫn repo loccoc>` (tự chép + thêm noindex + script thêm dấu `/`), rồi commit và push `master` của loccoc.
+**Bản demo cũ ở loccoc.com.vn/demo đã gỡ** (commit 58957eb trên master của `qanhun-forwork/loccoc`). Không còn đồng bộ sang loccoc.
 
-**Triển khai Vercel riêng (repo này):** Vercel → Add New → Project → Import `qanhun-forwork/justhinail` → Framework Preset "Other", không cần Build Command / Output Directory → Deploy. Nhánh production: `claude/exciting-lovelace-3mbyil` (nhánh duy nhất của repo). `.vercelignore` chặn các file `.md` và `scripts/` (brief, handoff không bị công khai); `vercel.json` thêm noindex cho `/admin`.
-Nội dung đã sửa trong admin nằm ở trình duyệt theo từng tên miền: muốn mang sang tên miền mới thì vào admin cũ → Cài đặt → "Xuất file sao lưu", rồi vào admin mới → "Nhập từ file".
+### Cách cập nhật website trên Vercel
+1. Bản code mới nhất của website: file ZIP Claude gửi (`justhinail-web.zip`), hoặc repo `qanhun-forwork/justhinail` nếu còn giữ.
+2. Giải nén, chép đè vào thư mục đã deploy lần đầu (thư mục đó có sẵn `.vercel/` để nhớ project).
+3. Mở cửa sổ lệnh trong thư mục đó, chạy `vercel --prod`.
 
-**Bản xem trước online (riêng tư, chỉ chủ tài khoản thấy):** https://claude.ai/artifact/3FLxWw2g1RbQ8Hh94f49iU
-(Artifact slug `1232fd38-9d44-45fe-a23b-80bb8284ba3d`. Khi sửa code, đăng lại bằng cùng slug để cập nhật link này.)
+Lần đầu trên máy mới: cài Node.js LTS, chạy `npm i -g vercel`, `vercel login`, rồi `vercel --prod`.
+Khi CLI hỏi: Link to existing project → **Y**, chọn `justhinail`.
+
+**Không đưa lên web:** brief, `HANDOFF.md`, `README.md`, `scripts/`. ZIP chỉ chứa `*.html`, `admin/`, `assets/`, `vercel.json`.
+Nếu deploy từ thư mục repo đầy đủ thì `.vercelignore` đã chặn các file này. `vercel.json` thêm noindex cho `/admin`.
+
+**Dữ liệu sửa trong admin** nằm trong trình duyệt theo từng tên miền, nên không tự sang tên miền mới.
+Muốn mang sang: vào admin cũ → Cài đặt → "Xuất file sao lưu", rồi vào admin mới → "Nhập từ file".
+
+**Repo GitHub `qanhun-forwork/justhinail`:** vẫn còn (công khai). Chủ dự án định bỏ GitHub; chưa quyết chuyển sang riêng tư hay xoá.
+Nếu xoá, giữ lại bản ZIP mới nhất và file này trong `C:\Users\qanhu\OneDrive\Desktop\Justhinail`.
+
+**Bản xem trước riêng tư trên Claude (cũ, có thể đã lỗi thời):** https://claude.ai/artifact/3FLxWw2g1RbQ8Hh94f49iU
 
 ### Đã làm
 - [x] Đọc brief, sitemap và ảnh tham khảo trong brief.
@@ -67,7 +80,7 @@ Nội dung đã sửa trong admin nằm ở trình duyệt theo từng tên mi�
 ### Bước tiếp theo đề xuất
 1. Khách xem demo và góp ý → chỉnh giao diện và nội dung.
 2. Chọn backend cho admin (xem mục giới hạn ở trên) để nội dung sửa trong admin hiện cho mọi khách và nhiều admin dùng chung; hoặc chọn nền tảng có sẵn (Shopify / WooCommerce / Haravan).
-3. (Đã có link demo tại loccoc.com.vn/demo/; khi có tên miền riêng thì deploy repo này lên Vercel/Netlify.)
+3. Khi có tên miền riêng: Vercel → project justhinail → Settings → Domains → thêm tên miền, rồi trỏ DNS theo hướng dẫn của Vercel.
 
 ## Chạy thử
 ```bash
@@ -76,7 +89,7 @@ python3 -m http.server 8000   # rồi mở http://localhost:8000
 Dữ liệu demo nằm trong localStorage. Mã giảm giá: `JUSTHI10`, `HELLO50K`. Đơn mẫu: `JH260001` / `0900000000`.
 Trang quản trị: http://localhost:8000/admin (tài khoản demo ở trên). Admin → Cài đặt → "Xoá toàn bộ dữ liệu demo" để làm lại từ đầu.
 
-## Nhánh làm việc
+## Nhánh làm việc (GitHub, nếu còn giữ repo)
 - `claude/exciting-lovelace-3mbyil`
 
 ## Nhật ký
@@ -86,3 +99,4 @@ Trang quản trị: http://localhost:8000/admin (tài khoản demo ở trên). A
 - 2026-12-16: Đưa bản demo lên https://loccoc.com.vn/demo/ (commit 0593870 trên master của loccoc).
 - 2026-12-21: Làm trang quản trị `/admin` (phân quyền, phiên, nhật ký, biên tập trang trực quan, bài viết có nhúng YouTube, sản phẩm, media, vận hành, thống kê), thêm đăng nhập Google cho khách, đổi favicon sang màu trắng. Thêm `scripts/sync-to-loccoc.py`, đã đồng bộ lên loccoc.com.vn/demo.
 - 2026-12-23: Thêm `.vercelignore` + `vercel.json` để deploy repo này thành một project Vercel riêng.
+- 2026-12-23: Chuyển website sang host trực tiếp trên Vercel (deploy bằng Vercel CLI từ file ZIP, không qua GitHub). Gỡ bản demo khỏi loccoc.com.vn/demo. Bỏ `scripts/sync-to-loccoc.py`.

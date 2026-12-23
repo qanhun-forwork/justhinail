@@ -31,7 +31,6 @@ Mở http://localhost:8000. Hoặc bật **GitHub Pages** (Settings → Pages �
 - `assets/js/data.js` — **nội dung gốc**: sản phẩm, giá, dịch vụ, bài viết, FAQ, thông tin liên hệ.
 - `assets/js/cms.js` — áp nội dung sửa trong `/admin` lên các trang (ghi đè dữ liệu, chữ/ảnh/khối nhúng trên trang tĩnh), chế độ biên tập trực quan, đếm lượt truy cập.
 - `admin/admin.js` — lõi admin: đăng nhập, phiên, phân quyền, nhật ký, Tổng quan, Quản trị viên, Cài đặt. `admin/admin-content.js` — biên tập trang, bài viết, sản phẩm, dịch vụ/BST/FAQ, media. `admin/admin-ops.js` — đơn hàng, lịch hẹn, Custom Nail, tin nhắn, khách hàng, lượng truy cập.
-- `scripts/sync-to-loccoc.py` — chép bản demo sang `loccoc/demo/` (loccoc.com.vn/demo).
 - `assets/js/i18n.js` — bản dịch EN / 日本語 (chrome + trang chủ).
 - `assets/js/app.js` — header/footer, giỏ hàng, wishlist, tìm kiếm.
 - `assets/js/booking.js` — lịch, khung giờ, chống đặt trùng, upload ảnh.
